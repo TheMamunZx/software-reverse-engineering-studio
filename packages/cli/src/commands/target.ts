@@ -1,21 +1,16 @@
 import { Command } from 'commander';
 import { promises as fs } from 'node:fs';
-import path from 'node:path';
 import crypto from 'node:crypto';
 import chalk from 'chalk';
 import ora from 'ora';
 import { loadProjectConfig } from '../config/project.js';
 import {
-  createInvestigationOrchestrator,
   createEvidenceEngine,
-  createAuthorizationManager,
-  defaultBoundaries,
   createRepository,
   createSessionManager,
   type TargetRole,
   type AuthorizationType,
 } from '@sre-studio/core';
-import { createCliProviderRegistry } from '../providers.js';
 import { createLogger } from '@sre-studio/shared';
 
 const logger = createLogger('target-command');
@@ -49,7 +44,6 @@ function createTargetListCommand(): Command {
         }
 
         repository = createRepository({ dbPath: projectConfig.databasePath });
-        const providerRegistry = createCliProviderRegistry();
         const evidenceEngine = createEvidenceEngine({ repository });
         const sessionManager = createSessionManager({
           repository,
@@ -132,7 +126,6 @@ function createTargetAddCommand(): Command {
         }
 
         repository = createRepository({ dbPath: projectConfig.databasePath });
-        const providerRegistry = createCliProviderRegistry();
         const evidenceEngine = createEvidenceEngine({ repository });
         const sessionManager = createSessionManager({
           repository,

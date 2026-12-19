@@ -25,7 +25,7 @@ describe('RizinProvider — construction and defaults', () => {
     const provider = createProvider();
     expect(provider.id).toBe('rizin');
     expect(provider.name).toBe('Rizin Binary Provider');
-    expect(provider.version).toBe('0.1.0');
+    expect(provider.version).toBe('0.1.0-beta.1');
     expect(provider.description).toContain('Rizin');
   });
 

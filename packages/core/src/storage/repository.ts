@@ -2,25 +2,15 @@ import { SqliteAdapter } from './sqlite-adapter.js';
 import { migrate } from './migrations/migrator.js';
 import type {
   InvestigationSession,
-  TargetReference,
-  AuthorizationRecord,
-  SessionProgress,
-  SessionConfig,
   SessionStatus,
-  TargetRole,
-  AuthorizationType
+  TargetRole
 } from '../types/investigation.js';
 import type {
-  AnalysisTarget,
-  TargetHashes,
-  TargetAuthorization
+  AnalysisTarget
 } from '../types/target.js';
 import type {
   Finding,
-  EvidenceReference,
-  ConfidenceScore,
-  ProvenanceInfo,
-  ReproducibilityInfo,
+  ConfidenceLevel,
   EnvironmentSnapshot,
   FindingCategory,
   FindingSeverity
@@ -44,6 +34,82 @@ export interface AuditLogEntry {
   approvalNeeded?: string[];
   timestamp: string;
   details?: Record<string, unknown>;
+}
+
+interface SessionRow {
+  id: string;
+  project_id: string;
+  name: string;
+  description: string | null;
+  status: SessionStatus;
+  config_json: string;
+  authorization_json: string;
+  created_at: string;
+  updated_at: string;
+  created_by: string;
+  tags_json: string | null;
+}
+
+interface TargetRow {
+  id: string;
+  session_id: string;
+  type: AnalysisTarget['type'];
+  path: string;
+  metadata_json: string;
+  hashes_json: string;
+  authorization_json: string;
+  added_at: string;
+  role: TargetRole;
+}
+
+interface EnvironmentRow {
+  id: string;
+  session_id: string;
+  os: string;
+  arch: string;
+  tools_json: string;
+  provider_versions_json: string;
+  target_hash: string;
+  captured_at: string;
+}
+
+interface FindingRow {
+  id: string;
+  session_id: string;
+  target_id: string;
+  provider_id: string;
+  capability_id: string;
+  category: FindingCategory;
+  severity: FindingSeverity;
+  title: string;
+  observation: string;
+  inference: string | null;
+  evidence_json: string;
+  confidence_level: ConfidenceLevel;
+  confidence_value: number;
+  confidence_justification: string;
+  limitations_json: string;
+  unknowns_json: string;
+  provenance_json: string;
+  reproducibility_json: string;
+  tags_json: string | null;
+  created_at: string;
+  updated_at: string;
+  created_by: string;
+  version: number;
+}
+
+interface AuditLogRow {
+  id: string;
+  session_id: string | null;
+  target_id: string | null;
+  capability_id: string | null;
+  operation: string;
+  decision: 'allow' | 'deny';
+  reason: string | null;
+  approval_needed_json: string | null;
+  timestamp: string;
+  details_json: string | null;
 }
 
 export class Repository {
@@ -102,16 +168,16 @@ export class Repository {
   }
 
   getSession(id: string): InvestigationSession | null {
-    const row = this.adapter.prepare('SELECT * FROM sessions WHERE id = ?').get(id) as any;
+    const row = this.adapter.prepare('SELECT * FROM sessions WHERE id = ?').get(id) as SessionRow | undefined;
     if (!row) return null;
 
-    const targets = this.adapter.prepare('SELECT * FROM targets WHERE session_id = ?').all(id) as any[];
+    const targets = this.adapter.prepare('SELECT * FROM targets WHERE session_id = ?').all(id) as TargetRow[];
 
     return {
       id: row.id,
       projectId: row.project_id,
       name: row.name,
-      description: row.description,
+      description: row.description ?? undefined,
       targets: targets.map(t => ({
         targetId: t.id,
         role: t.role,
@@ -184,7 +250,7 @@ export class Repository {
       : 'SELECT * FROM sessions ORDER BY created_at DESC, rowid DESC';
     const params = projectId ? [projectId] : [];
 
-    const rows = this.adapter.prepare(sql).all(...params) as any[];
+    const rows = this.adapter.prepare(sql).all(...params) as SessionRow[];
     return rows.map(row => this.getSession(row.id)!).filter(Boolean);
   }
 
@@ -232,7 +298,7 @@ export class Repository {
   }
 
   getTarget(id: string): AnalysisTarget | null {
-    const row = this.adapter.prepare('SELECT * FROM targets WHERE id = ?').get(id) as any;
+    const row = this.adapter.prepare('SELECT * FROM targets WHERE id = ?').get(id) as TargetRow | undefined;
     if (!row) return null;
 
     return {
@@ -257,7 +323,7 @@ export class Repository {
   }
 
   getTargetsBySession(sessionId: string): AnalysisTarget[] {
-    const rows = this.adapter.prepare('SELECT * FROM targets WHERE session_id = ?').all(sessionId) as any[];
+    const rows = this.adapter.prepare('SELECT * FROM targets WHERE session_id = ?').all(sessionId) as TargetRow[];
     return rows.map(row => ({
       id: row.id,
       sessionId: row.session_id,
@@ -297,7 +363,7 @@ export class Repository {
   }
 
   getEnvironment(id: string): EnvironmentSnapshot | null {
-    const row = this.adapter.prepare('SELECT * FROM environments WHERE id = ?').get(id) as any;
+    const row = this.adapter.prepare('SELECT * FROM environments WHERE id = ?').get(id) as EnvironmentRow | undefined;
     if (!row) return null;
 
     return {
@@ -315,7 +381,7 @@ export class Repository {
   getOrCreateEnvironment(sessionId: string, targetHash: string): EnvironmentSnapshot {
     const existing = this.adapter.prepare(
       'SELECT * FROM environments WHERE session_id = ? AND target_hash = ?'
-    ).get(sessionId, targetHash) as any;
+    ).get(sessionId, targetHash) as EnvironmentRow | undefined;
 
     if (existing) return this.getEnvironment(existing.id)!;
 
@@ -404,7 +470,7 @@ export class Repository {
   }
 
   getFinding(id: string): Finding | null {
-    const row = this.adapter.prepare('SELECT * FROM findings WHERE id = ?').get(id) as any;
+    const row = this.adapter.prepare('SELECT * FROM findings WHERE id = ?').get(id) as FindingRow | undefined;
     if (!row) return null;
     return this.mapRowToFinding(row);
   }
@@ -433,7 +499,7 @@ export class Repository {
     this.getSessionOrThrow(sessionId);
 
     let where = 'session_id = ?';
-    const args: any[] = [sessionId];
+    const args: unknown[] = [sessionId];
 
     if (category) { where += ' AND category = ?'; args.push(category); }
     if (severity) { where += ' AND severity = ?'; args.push(severity); }
@@ -445,7 +511,7 @@ export class Repository {
 
     const rows = this.adapter.prepare(`
       SELECT * FROM findings WHERE ${where} ORDER BY created_at DESC, rowid DESC LIMIT ? OFFSET ?
-    `).all(...args, limit, offset) as any[];
+    `).all(...args, limit, offset) as FindingRow[];
 
     const findings = rows.map(row => this.mapRowToFinding(row));
 
@@ -456,7 +522,7 @@ export class Repository {
     };
   }
 
-  private mapRowToFinding(row: any): Finding {
+  private mapRowToFinding(row: FindingRow): Finding {
     return {
       id: row.id,
       sessionId: row.session_id,
@@ -467,7 +533,7 @@ export class Repository {
       severity: row.severity,
       title: row.title,
       observation: row.observation,
-      inference: row.inference,
+      inference: row.inference ?? undefined,
       evidence: JSON.parse(row.evidence_json),
       confidence: {
         level: row.confidence_level,
@@ -492,7 +558,7 @@ export class Repository {
   getSessionStatistics(sessionId: string): { findingsByCategory: Record<string, number>; findingsBySeverity: Record<string, number>; avgConfidence: number } {
     this.getSessionOrThrow(sessionId);
 
-    const findings = this.adapter.prepare('SELECT * FROM findings WHERE session_id = ?').all(sessionId) as any[];
+    const findings = this.adapter.prepare('SELECT * FROM findings WHERE session_id = ?').all(sessionId) as FindingRow[];
 
     const byCategory: Record<string, number> = {};
     const bySeverity: Record<string, number> = {};
@@ -542,7 +608,7 @@ export class Repository {
     const { sessionId, decision, operation, limit = 50, offset = 0 } = params;
 
     let where = '1=1';
-    const args: any[] = [];
+    const args: unknown[] = [];
 
     if (sessionId) { where += ' AND session_id = ?'; args.push(sessionId); }
     if (decision) { where += ' AND decision = ?'; args.push(decision); }
@@ -552,16 +618,16 @@ export class Repository {
 
     const rows = this.adapter.prepare(`
       SELECT * FROM audit_logs WHERE ${where} ORDER BY timestamp DESC, rowid DESC LIMIT ? OFFSET ?
-    `).all(...args, limit, offset) as any[];
+    `).all(...args, limit, offset) as AuditLogRow[];
 
     const logs = rows.map(row => ({
       id: row.id,
-      sessionId: row.session_id,
-      targetId: row.target_id,
-      capabilityId: row.capability_id,
+      sessionId: row.session_id ?? undefined,
+      targetId: row.target_id ?? undefined,
+      capabilityId: row.capability_id ?? undefined,
       operation: row.operation,
-      decision: row.decision as 'allow' | 'deny',
-      reason: row.reason,
+      decision: row.decision,
+      reason: row.reason ?? undefined,
       approvalNeeded: row.approval_needed_json ? JSON.parse(row.approval_needed_json) : [],
       timestamp: row.timestamp,
       details: row.details_json ? JSON.parse(row.details_json) : undefined

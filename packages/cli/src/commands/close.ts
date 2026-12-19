@@ -1,11 +1,7 @@
 import { Command } from 'commander';
-import { promises as fs } from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import chalk from 'chalk';
 import ora from 'ora';
-import { loadProjectConfig, saveProjectConfig } from '../config/project.js';
-import { loadGlobalConfig } from '../config/global.js';
+import { loadProjectConfig } from '../config/project.js';
 import { createInvestigationOrchestrator } from '@sre-studio/core';
 import { createCliProviderRegistry } from '../providers.js';
 import { createEvidenceEngine } from '@sre-studio/core';
@@ -13,9 +9,6 @@ import { createAuthorizationManager, defaultBoundaries } from '@sre-studio/core'
 import { createRepository } from '@sre-studio/core';
 import { createSessionManager } from '@sre-studio/core';
 import { createLogger } from '@sre-studio/shared';
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
 
 const logger = createLogger('close-command');
 
@@ -30,8 +23,8 @@ export function createCloseCommand(): Command {
 
       let repository;
       try {
-        let projectDir = process.cwd();
-        let projectConfig = await loadProjectConfig(projectDir);
+        const projectDir = process.cwd();
+        const projectConfig = await loadProjectConfig(projectDir);
 
         if (!projectConfig) {
           spinner.fail('Not in a project directory. Run "sre-studio init" first.');

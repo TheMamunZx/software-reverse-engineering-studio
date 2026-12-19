@@ -1,6 +1,6 @@
 {
   "name": "@sre-studio/provider-binary",
-  "version": "0.1.0",
+  "version": "0.1.0-beta.1",
   "description": "Binary analysis provider (Rizin-based)",
   "license": "Apache-2.0",
   "author": "SRE Studio Contributors",
@@ -29,7 +29,7 @@
     "build": "tsup src/index.ts --format esm --dts --out-dir dist",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "lint": "eslint src --ext .ts",
+    "lint": "eslint src",
     "clean": "rm -rf dist"
   },
   "dependencies": {

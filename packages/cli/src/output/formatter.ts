@@ -1,4 +1,3 @@
-import chalk from 'chalk';
 import yaml from 'js-yaml';
 
 export type OutputFormat = 'json' | 'table' | 'markdown' | 'yaml';

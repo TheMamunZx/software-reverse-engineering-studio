@@ -1,14 +1,8 @@
 import { Command } from 'commander';
-import { promises as fs } from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import chalk from 'chalk';
 import ora from 'ora';
 import { loadGlobalConfig, saveGlobalConfig } from '../config/global.js';
 import { createLogger } from '@sre-studio/shared';
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
 
 const logger = createLogger('config-command');
 
@@ -84,25 +78,25 @@ function createConfigListCommand(): Command {
     });
 }
 
-function getNestedValue(obj: Record<string, any>, path: string): any {
+function getNestedValue(obj: object, path: string): unknown {
   const parts = path.split('.');
-  let curr = obj;
+  let curr: unknown = obj;
   for (const part of parts) {
-    if (curr === null || curr === undefined) return undefined;
-    curr = curr[part];
+    if (curr === null || curr === undefined || typeof curr !== 'object') return undefined;
+    curr = (curr as Record<string, unknown>)[part];
   }
   return curr;
 }
 
-function setNestedValue(obj: Record<string, any>, path: string, value: any): void {
+function setNestedValue(obj: object, path: string, value: unknown): void {
   const parts = path.split('.');
-  let curr = obj;
+  let curr = obj as Record<string, unknown>;
   for (let i = 0; i < parts.length - 1; i++) {
     const part = parts[i]!;
-    if (!curr[part]) {
+    if (!curr[part] || typeof curr[part] !== 'object') {
       curr[part] = {};
     }
-    curr = curr[part];
+    curr = curr[part] as Record<string, unknown>;
   }
   curr[parts[parts.length - 1]!] = value;
 }

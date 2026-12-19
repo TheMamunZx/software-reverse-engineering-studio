@@ -137,8 +137,8 @@ export function createInvestigateCommand(): Command {
             });
             totalFindings += result.findings.length;
             stepSpinner.succeed(chalk.green(`${cap}: completed (${result.findings.length} findings)`));
-          } catch (err: any) {
-            stepSpinner.warn(chalk.yellow(`${cap}: ${err.message}`));
+          } catch (err: unknown) {
+            stepSpinner.warn(chalk.yellow(`${cap}: ${err instanceof Error ? err.message : String(err)}`));
           }
         }
 

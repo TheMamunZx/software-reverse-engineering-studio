@@ -1,6 +1,6 @@
 {
   "name": "@sre-studio/shared",
-  "version": "0.1.0",
+  "version": "0.1.0-beta.1",
   "description": "Shared types, schemas, and utilities for SRE Studio",
   "license": "Apache-2.0",
   "author": "SRE Studio Contributors",
@@ -30,7 +30,7 @@
     "build:schemas": "node ./scripts/copy-schemas.mjs",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "lint": "eslint src --ext .ts",
+    "lint": "eslint src",
     "clean": "node ../../scripts/clean.mjs dist"
   },
   "dependencies": {

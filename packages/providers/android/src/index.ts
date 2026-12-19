@@ -37,7 +37,7 @@ const logger = createLogger('android-provider');
 
 const PROVIDER_ID = 'android';
 const PROVIDER_NAME = 'Android APK Provider';
-const PROVIDER_VERSION = '0.1.0';
+const PROVIDER_VERSION = '0.1.0-beta.1';
 
 const REQUIRED_TOOLS: ReadonlyArray<ExternalToolDependency> = [
   {
@@ -255,7 +255,6 @@ function execToolSafe(
       maxBuffer: maxOutputBytes,
     });
   } catch (error) {
-    const duration = Date.now() - startTime;
     throw new ToolExecutionError(
       command,
       -1,
@@ -278,20 +277,6 @@ function execToolSafe(
   }
 
   return { stdout, stderr, exitCode, duration };
-}
-
-/**
- * Parses JSON output from a tool.
- */
-function parseJsonOutput(stdout: string): unknown {
-  if (!stdout || !stdout.trim()) {
-    return null;
-  }
-  try {
-    return JSON.parse(stdout);
-  } catch {
-    return null;
-  }
 }
 
 /**
@@ -440,7 +425,7 @@ export class AndroidProvider extends BaseProvider {
     return {
       success: true,
       message: 'Android provider initialized',
-      availableCapabilities: !!this.apktoolPath ? this.capabilities.map((c) => c.id) : [],
+      availableCapabilities: this.apktoolPath ? this.capabilities.map((c) => c.id) : [],
     };
   }
 
@@ -1033,7 +1018,6 @@ export class AndroidProvider extends BaseProvider {
     scanDir(resDir);
 
     const duration = Date.now() - startTime;
-    const totalFiles = Object.values(resources).reduce((a, b) => a + b, 0);
 
     const toolOutput = {
       tool: 'apktool',

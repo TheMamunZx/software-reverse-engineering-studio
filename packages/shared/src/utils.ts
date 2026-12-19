@@ -39,9 +39,10 @@ export function createAjv(options?: { allErrors?: boolean }): AjvLike {
   // ajv ships an ESM-shaped CJS build; the constructible class is reachable
   // through the runtime default (the compiled CJS assigns both
   // `module.exports = Ajv2020` and `exports.default = Ajv2020`).
-  const Ajv2020: any = (Ajv2020Module as any).default ?? Ajv2020Module;
+  const Ajv2020 = ((Ajv2020Module as { default?: new (opts: Record<string, unknown>) => AjvLike }).default ??
+    Ajv2020Module) as unknown as new (opts: Record<string, unknown>) => AjvLike;
   const ajv = new Ajv2020({ strict: true, allErrors: options?.allErrors ?? true });
-  (addFormats as any)(ajv);
+  (addFormats as unknown as (instance: AjvLike) => void)(ajv);
   ajv.addKeyword('version');
   return ajv as AjvLike;
 }

@@ -1,6 +1,6 @@
 {
   "name": "software-reverse-engineering-studio",
-  "version": "0.1.0",
+  "version": "0.1.0-beta.1",
   "description": "Agent-native reverse engineering platform with MCP integration",
   "license": "Apache-2.0",
   "author": "SRE Studio Contributors",
@@ -36,13 +36,14 @@
     "prepare": "pnpm run build"
   },
   "devDependencies": {
-    "@types/node": "^20.14.0",
-    "typescript": "^5.5.0",
-    "vitest": "^2.0.0",
-    "eslint": "^9.0.0",
     "@eslint/js": "^9.0.0",
+    "@types/node": "^20.14.0",
+    "eslint": "^9.0.0",
+    "tsup": "^8.0.0",
     "tsx": "^4.15.0",
-    "tsup": "^8.0.0"
+    "typescript": "^5.5.0",
+    "typescript-eslint": "^8.76.0",
+    "vitest": "^2.0.0"
   },
   "engines": {
     "node": ">=20.0.0"

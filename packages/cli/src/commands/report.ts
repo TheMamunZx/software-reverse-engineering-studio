@@ -143,7 +143,7 @@ export function generateSarifReport(
         tool: {
           driver: {
             name: 'sre-studio',
-            version: '0.1.0',
+            version: '0.1.0-beta.1',
             informationUri: 'https://github.com/TheMamunZx/software-reverse-engineering-studio',
             rules: findings.map(f => ({
               id: f.capabilityId,
@@ -218,7 +218,7 @@ export function createReportCommand(): Command {
         }
 
         const stats = evidenceEngine.getSessionStatistics(sessionId);
-        let findings = evidenceEngine.queryFindings({
+        const findings = evidenceEngine.queryFindings({
           sessionId,
           confidenceMin: options.confidenceThreshold,
           limit: 1000,

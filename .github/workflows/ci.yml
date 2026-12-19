@@ -75,6 +75,9 @@ jobs:
       - name: Run TypeScript typecheck
         run: pnpm run typecheck
 
+      - name: Run ESLint
+        run: pnpm run lint
+
       - name: Run test suite
         run: pnpm run test
 

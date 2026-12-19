@@ -4,15 +4,11 @@ import type {
   SessionConfig,
   SessionProgress,
   AuthorizationRecord,
-  TargetReference,
-  AuthorizationType,
-  TargetRole,
   ResourceLimits
 } from '../types/investigation.js';
 import type { AnalysisTarget } from '../types/target.js';
 import { Repository } from '../storage/repository.js';
 import { EvidenceEngine } from '../evidence/evidence-engine.js';
-import { generateId } from '@sre-studio/shared';
 import { createLogger } from '@sre-studio/shared';
 
 const logger = createLogger('session-manager');
@@ -50,9 +46,6 @@ export class SessionManager {
     createdBy: string;
     tags?: string[];
   }): Promise<InvestigationSession> {
-    const sessionId = generateId('session');
-    const now = new Date().toISOString();
-
     const progress: SessionProgress = {
       totalSteps: 0,
       completedSteps: 0,

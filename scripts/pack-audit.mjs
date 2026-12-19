@@ -184,7 +184,7 @@ try {
   }
   const cliVer = spawnSync(cliBin, ['--version'], { encoding: 'utf8', shell: true });
   console.log(`  sre-studio --version: ${cliVer.stdout.trim()}`);
-  if (cliVer.status !== 0 || !cliVer.stdout.includes('0.1.0')) {
+  if (cliVer.status !== 0 || !cliVer.stdout.includes('0.1.0-beta.1')) {
     throw new Error(`CLI smoke test failed: ${cliVer.stderr || cliVer.stdout}`);
   }
   console.log('  ✓ sre-studio --version OK');

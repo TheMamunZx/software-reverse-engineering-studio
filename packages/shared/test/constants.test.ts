@@ -44,7 +44,7 @@ describe('domain type guards', () => {
 
 describe('package-wide constants', () => {
   it('keeps stable package and protocol markers', () => {
-    expect(SRE_STUDIO_VERSION).toBe('0.1.0');
+    expect(SRE_STUDIO_VERSION).toBe('0.1.0-beta.1');
     expect(MCP_SERVER_NAME).toBe('sre-studio');
     expect(MCP_PROTOCOL_VERSION).toBeTruthy();
   });

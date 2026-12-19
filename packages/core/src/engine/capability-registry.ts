@@ -1,11 +1,6 @@
 import type {
   CapabilityProvider,
   ProviderCapability,
-  ProviderConfig,
-  InitializationResult,
-  EnvironmentValidationResult,
-  AnalysisRequest,
-  AnalysisResult,
   ExternalToolDependency
 } from '../types/provider.js';
 import { createLogger } from '@sre-studio/shared';
@@ -37,7 +32,7 @@ export class ProviderRegistry {
     const candidates = this.findByCapability(capabilityId);
     if (candidates.length === 0) return null;
 
-    const initialized = candidates.filter(p => true);
+    const initialized = candidates.filter(() => true);
     return initialized[0] ?? candidates[0] ?? null;
   }
 

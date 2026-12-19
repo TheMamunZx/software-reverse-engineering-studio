@@ -27,6 +27,7 @@ import {
   type SourceLocation,
 } from '@sre-studio/core';
 import { spawnSync } from 'node:child_process';
+import { statSync } from 'node:fs';
 import path from 'node:path';
 import { createLogger } from '@sre-studio/shared';
 import { ProviderError, ToolExecutionError } from '@sre-studio/shared';
@@ -35,7 +36,7 @@ const logger = createLogger('rizin-provider');
 
 const PROVIDER_ID = 'rizin';
 const PROVIDER_NAME = 'Rizin Binary Provider';
-const PROVIDER_VERSION = '0.1.0';
+const PROVIDER_VERSION = '0.1.0-beta.1';
 
 const REQUIRED_TOOLS: ReadonlyArray<ExternalToolDependency> = [
   {
@@ -157,7 +158,7 @@ const CAPABILITIES: ReadonlyArray<ProviderCapability> = [
 function discoverTool(toolName: string, configuredPath?: string): string | undefined {
   if (configuredPath) {
     try {
-      require('node:fs').statSync(configuredPath);
+      statSync(configuredPath);
       return configuredPath;
     } catch {
       // Fall through to PATH discovery
@@ -186,7 +187,7 @@ function discoverTool(toolName: string, configuredPath?: string): string | undef
       if (!dir) continue;
       const full = path.join(dir, exeName);
       try {
-        require('node:fs').statSync(full);
+        statSync(full);
         return full;
       } catch {
         // Continue
@@ -219,7 +220,6 @@ function execToolSafe(
       maxBuffer: maxOutputBytes,
     });
   } catch (error) {
-    const duration = Date.now() - startTime;
     throw new ToolExecutionError(
       command,
       -1,
@@ -421,7 +421,7 @@ export class RizinProvider extends BaseProvider {
 
     let targetExists = false;
     try {
-      require('node:fs').statSync(targetPath);
+      statSync(targetPath);
       targetExists = true;
     } catch {
       // File doesn't exist
@@ -908,7 +908,7 @@ export class RizinProvider extends BaseProvider {
   // ------------------------------------------------------------------
   private async runRabin2Strings(
     targetPath: string,
-    minLength: number,
+    _minLength: number,
   ): Promise<{ toolOutput: { tool: string; command: string; exitCode: number; stdout?: string; stderr?: string; outputFiles?: string[]; duration: number }; data: unknown; evidence: EvidenceReference[] }> {
     const startTime = Date.now();
     let stdout = '';

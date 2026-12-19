@@ -1,4 +1,4 @@
-export const SRE_STUDIO_VERSION = '0.1.0';
+export const SRE_STUDIO_VERSION = '0.1.0-beta.1';
 
 export const ID_PREFIXES = {
   session: 'ses',

@@ -1,12 +1,10 @@
 import { Command } from 'commander';
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import crypto from 'node:crypto';
 import chalk from 'chalk';
 import ora from 'ora';
 import { createProjectConfig } from '../config/project.js';
-import { loadGlobalConfig, getDatabasePath } from '../config/global.js';
 import { createInvestigationOrchestrator } from '@sre-studio/core';
 import { createCliProviderRegistry } from '../providers.js';
 import { createEvidenceEngine } from '@sre-studio/core';
@@ -14,9 +12,6 @@ import { createAuthorizationManager, defaultBoundaries } from '@sre-studio/core'
 import { createRepository } from '@sre-studio/core';
 import { createSessionManager } from '@sre-studio/core';
 import { createLogger } from '@sre-studio/shared';
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
 
 const logger = createLogger('init-command');
 

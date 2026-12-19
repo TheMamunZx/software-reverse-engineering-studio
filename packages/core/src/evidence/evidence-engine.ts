@@ -4,7 +4,6 @@ import type {
   ConfidenceScore,
   ProvenanceInfo,
   ReproducibilityInfo,
-  EnvironmentSnapshot,
   ConfidenceFactor,
   FindingCategory,
   FindingSeverity

@@ -24,7 +24,7 @@ describe('AndroidProvider — construction and defaults', () => {
     const provider = createProvider();
     expect(provider.id).toBe('android');
     expect(provider.name).toBe('Android APK Provider');
-    expect(provider.version).toBe('0.1.0');
+    expect(provider.version).toBe('0.1.0-beta.1');
     expect(provider.description).toContain('Android');
   });
 

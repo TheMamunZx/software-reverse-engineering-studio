@@ -1,11 +1,8 @@
 import type {
   AuthorizationBoundary,
   AuthorizationResult,
-  ApprovalRequired,
-  TargetPattern,
-  CapabilityPattern
+  ApprovalRequired
 } from './boundaries.js';
-import type { ResourceLimits } from '../types/investigation.js';
 import type { AnalysisTarget } from '../types/target.js';
 import { Repository } from '../storage/repository.js';
 import { AuthorizationError } from '@sre-studio/shared';

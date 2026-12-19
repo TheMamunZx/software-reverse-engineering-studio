@@ -27,11 +27,10 @@ import {
   createEvidenceEngine,
   createAuthorizationManager,
   createProviderRegistry,
-  type InvestigationSession,
   type AnalysisTarget,
-  type Finding,
-  type ProviderCapability,
-  type AnalysisResult,
+  type FindingCategory,
+  type FindingSeverity,
+  type AuthorizationType,
   defaultBoundaries
 } from '@sre-studio/core';
 import { createRizinProvider } from '@sre-studio/provider-binary';
@@ -41,8 +40,60 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { AuthorizationError, NotFoundError, ProviderError } from '@sre-studio/shared';
 import { validateInput, validateOutput, loadValidators } from './validation/validators.js';
-import { createStdioTransport } from './transport/stdio.js';
 import { createLogger } from '@sre-studio/shared';
+
+type StartInput = Parameters<InvestigationOrchestrator['startInvestigation']>[0];
+interface InvestigationStartArgs {
+  target: StartInput['target'];
+  scope: StartInput['scope'];
+  authorization: StartInput['authorization'];
+}
+interface SessionIdArgs {
+  sessionId: string;
+}
+interface InvestigationCloseArgs {
+  sessionId: string;
+  reason?: 'completed' | 'cancelled' | 'error';
+}
+interface TargetRegisterArgs {
+  sessionId: string;
+  target: {
+    type: AnalysisTarget['type'];
+    path: string;
+    hash?: string;
+    role?: string;
+  };
+  authorization?: {
+    type?: AuthorizationType;
+    description?: string;
+    scope?: string[];
+    limitations?: string[];
+    documentRef?: string;
+  };
+}
+interface AnalysisRunArgs {
+  sessionId: string;
+  capabilityId: string;
+  targetId?: string;
+  parameters?: Record<string, unknown>;
+}
+interface AnalysisCapabilitiesArgs {
+  sessionId?: string;
+}
+interface EvidenceQueryArgs {
+  sessionId: string;
+  filter?: {
+    category?: FindingCategory;
+    severity?: FindingSeverity;
+    confidenceMin?: number;
+    capabilityId?: string;
+    targetId?: string;
+  };
+  pagination?: {
+    limit?: number;
+    offset?: number;
+  };
+}
 
 const logger = createLogger('mcp-server');
 
@@ -79,7 +130,7 @@ export class McpServer {
     });
 
     this.server = new Server(
-      { name: 'sre-studio', version: '0.1.0' },
+      { name: 'sre-studio', version: '0.1.0-beta.1' },
       { capabilities: { tools: {} } }
     );
 
@@ -277,28 +328,28 @@ export class McpServer {
 
         switch (name) {
           case 'investigation.start':
-            result = await this.handleInvestigationStart(args as any);
+            result = await this.handleInvestigationStart(args as unknown as InvestigationStartArgs);
             break;
           case 'investigation.status':
-            result = await this.handleInvestigationStatus(args as any);
+            result = await this.handleInvestigationStatus(args as unknown as SessionIdArgs);
             break;
           case 'investigation.close':
-            result = await this.handleInvestigationClose(args as any);
+            result = await this.handleInvestigationClose(args as unknown as InvestigationCloseArgs);
             break;
           case 'target.register':
-            result = await this.handleTargetRegister(args as any);
+            result = await this.handleTargetRegister(args as unknown as TargetRegisterArgs);
             break;
           case 'target.list':
-            result = await this.handleTargetList(args as any);
+            result = await this.handleTargetList(args as unknown as SessionIdArgs);
             break;
           case 'analysis.run':
-            result = await this.handleAnalysisRun(args as any);
+            result = await this.handleAnalysisRun(args as unknown as AnalysisRunArgs);
             break;
           case 'analysis.capabilities':
-            result = await this.handleAnalysisCapabilities(args as any);
+            result = await this.handleAnalysisCapabilities(args as unknown as AnalysisCapabilitiesArgs);
             break;
           case 'evidence.query':
-            result = await this.handleEvidenceQuery(args as any);
+            result = await this.handleEvidenceQuery(args as unknown as EvidenceQueryArgs);
             break;
           default:
             throw new McpError(ErrorCode.MethodNotFound, `Unknown tool: ${name}`);
@@ -335,7 +386,7 @@ export class McpServer {
   // Tool handlers — thin adapters delegating to Core Engine
   // =====================================================================
 
-  private async handleInvestigationStart(args: any) {
+  private async handleInvestigationStart(args: InvestigationStartArgs) {
     const session = await this.orchestrator.startInvestigation({
       projectId: 'default',
       name: `Investigation ${Date.now()}`,
@@ -355,7 +406,7 @@ export class McpServer {
     };
   }
 
-  private async handleInvestigationStatus(args: any) {
+  private async handleInvestigationStatus(args: SessionIdArgs) {
     const session = this.orchestrator.getSession(args.sessionId);
     if (!session) {
       throw new McpError(ErrorCode.InvalidParams, `Session not found: ${args.sessionId}`);
@@ -369,7 +420,7 @@ export class McpServer {
     };
   }
 
-  private async handleInvestigationClose(args: any) {
+  private async handleInvestigationClose(args: InvestigationCloseArgs) {
     const session = this.orchestrator.getSession(args.sessionId);
     if (!session) {
       throw new McpError(ErrorCode.InvalidParams, `Session not found: ${args.sessionId}`);
@@ -401,7 +452,7 @@ export class McpServer {
     };
   }
 
-  private async handleTargetRegister(args: any) {
+  private async handleTargetRegister(args: TargetRegisterArgs) {
     const session = this.orchestrator.getSession(args.sessionId);
     if (!session) {
       throw new McpError(ErrorCode.InvalidParams, `Session not found: ${args.sessionId}`);
@@ -439,7 +490,7 @@ export class McpServer {
     };
   }
 
-  private async handleTargetList(args: any) {
+  private async handleTargetList(args: SessionIdArgs) {
     const session = this.orchestrator.getSession(args.sessionId);
     if (!session) {
       throw new McpError(ErrorCode.InvalidParams, `Session not found: ${args.sessionId}`);
@@ -458,7 +509,7 @@ export class McpServer {
     };
   }
 
-  private async handleAnalysisRun(args: any) {
+  private async handleAnalysisRun(args: AnalysisRunArgs) {
     const session = this.orchestrator.getSession(args.sessionId);
     if (!session) {
       throw new McpError(ErrorCode.InvalidParams, `Session not found: ${args.sessionId}`);
@@ -494,7 +545,7 @@ export class McpServer {
     };
   }
 
-  private async handleAnalysisCapabilities(args: any) {
+  private async handleAnalysisCapabilities(args: AnalysisCapabilitiesArgs) {
     const capabilities = await this.orchestrator.getCapabilities(args.sessionId);
 
     return {
@@ -510,7 +561,7 @@ export class McpServer {
     };
   }
 
-  private async handleEvidenceQuery(args: any) {
+  private async handleEvidenceQuery(args: EvidenceQueryArgs) {
     const session = this.orchestrator.getSession(args.sessionId);
     if (!session) {
       throw new McpError(ErrorCode.InvalidParams, `Session not found: ${args.sessionId}`);
@@ -549,7 +600,7 @@ export class McpServer {
   // Transport lifecycle
   // =====================================================================
 
-  async start(customTransport?: any): Promise<void> {
+  async start(customTransport?: Parameters<Server['connect']>[0]): Promise<void> {
     await loadValidators();
 
     const transport = customTransport ?? new StdioServerTransport();

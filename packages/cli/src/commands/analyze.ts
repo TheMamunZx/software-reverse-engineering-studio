@@ -143,8 +143,8 @@ export function createAnalyzeCommand(): Command {
             });
             allFindings.push(...result.findings);
             stepSpinner.succeed(chalk.green(`${capId}: completed (${result.findings.length} findings)`));
-          } catch (err: any) {
-            stepSpinner.warn(chalk.yellow(`${capId}: ${err.message}`));
+          } catch (err: unknown) {
+            stepSpinner.warn(chalk.yellow(`${capId}: ${err instanceof Error ? err.message : String(err)}`));
           }
         }
 

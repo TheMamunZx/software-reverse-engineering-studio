@@ -2,10 +2,10 @@ import { SessionManager } from './session-manager.js';
 import { ProviderRegistry } from './capability-registry.js';
 import { EvidenceEngine } from '../evidence/evidence-engine.js';
 import { AuthorizationManager } from '../security/authorization.js';
-import type { CapabilityProvider, AnalysisRequest, AnalysisResult } from '../types/provider.js';
-import type { InvestigationSession, SessionStatus } from '../types/investigation.js';
+import type { AnalysisRequest, AnalysisResult } from '../types/provider.js';
+import type { InvestigationSession } from '../types/investigation.js';
 import type { AuthorizationType } from '../types/investigation.js';
-import { AuthorizationError, NotFoundError } from '@sre-studio/shared';
+import { NotFoundError } from '@sre-studio/shared';
 import { createLogger } from '@sre-studio/shared';
 
 const logger = createLogger('investigation-orchestrator');
@@ -187,7 +187,7 @@ export class InvestigationOrchestrator {
     }
   }
 
-  async getCapabilities(sessionId?: string) {
+  async getCapabilities(_sessionId?: string) {
     return this.providerRegistry.listCapabilities();
   }
 

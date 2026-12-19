@@ -1,7 +1,4 @@
 import { Command } from 'commander';
-import { promises as fs } from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import chalk from 'chalk';
 import ora from 'ora';
 import { loadProjectConfig } from '../config/project.js';
@@ -12,9 +9,6 @@ import { createAuthorizationManager, defaultBoundaries } from '@sre-studio/core'
 import { createRepository } from '@sre-studio/core';
 import { createSessionManager } from '@sre-studio/core';
 import { createLogger } from '@sre-studio/shared';
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
 
 const logger = createLogger('status-command');
 
@@ -28,8 +22,8 @@ export function createStatusCommand(): Command {
 
       let repository;
       try {
-        let projectDir = process.cwd();
-        let projectConfig = await loadProjectConfig(projectDir);
+        const projectDir = process.cwd();
+        const projectConfig = await loadProjectConfig(projectDir);
 
         if (!projectConfig) {
           spinner.fail('Not in a project directory. Run "sre-studio init" first.');

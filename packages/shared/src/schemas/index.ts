@@ -40,7 +40,7 @@ export function getSchemaPath(category: 'mcpTools' | 'dataModels', name: string)
   return map[name as keyof typeof map];
 }
 
-export async function loadSchemaFile(category: 'mcpTools' | 'dataModels', name: string): Promise<any> {
+export async function loadSchemaFile(category: 'mcpTools' | 'dataModels', name: string): Promise<Record<string, unknown>> {
   const relative = getSchemaPath(category, name);
   // The relative schema paths are anchored at the package root of the module:
   // - source layout: src/schemas/index.ts  -> anchors at src/

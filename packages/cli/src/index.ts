@@ -35,7 +35,7 @@ export function createProgram(): Command {
   program
     .name('sre-studio')
     .description('Software Reverse Engineering Studio - Agent-native RE platform')
-    .version('0.1.0')
+    .version('0.1.0-beta.1')
     .option('--verbose', 'Enable verbose logging')
     .hook('preAction', (thisCommand) => {
       const opts = thisCommand.opts<{ verbose?: boolean }>();
@@ -78,16 +78,17 @@ export async function runCli(argv: string[] = process.argv): Promise<void> {
 
   try {
     await program.parseAsync(argv);
-  } catch (error: any) {
+  } catch (error: unknown) {
+    const code = error && typeof error === 'object' && 'code' in error ? (error as { code?: unknown }).code : undefined;
     if (
-      error.code === 'commander.helpDisplayed' ||
-      error.code === 'commander.help' ||
-      error.code === 'commander.versionDisplayed' ||
-      error.code === 'commander.version'
+      code === 'commander.helpDisplayed' ||
+      code === 'commander.help' ||
+      code === 'commander.versionDisplayed' ||
+      code === 'commander.version'
     ) {
       return;
     }
-    logger.error({ error: error.message }, 'CLI error');
+    logger.error({ error: error instanceof Error ? error.message : String(error) }, 'CLI error');
     throw error;
   }
 }

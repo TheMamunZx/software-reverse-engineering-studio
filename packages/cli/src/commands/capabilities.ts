@@ -1,15 +1,6 @@
 import { Command } from 'commander';
 import chalk from 'chalk';
 import ora from 'ora';
-import { loadProjectConfig } from '../config/project.js';
-import {
-  createInvestigationOrchestrator,
-  createEvidenceEngine,
-  createAuthorizationManager,
-  defaultBoundaries,
-  createRepository,
-  createSessionManager,
-} from '@sre-studio/core';
 import { createCliProviderRegistry } from '../providers.js';
 import { createLogger } from '@sre-studio/shared';
 

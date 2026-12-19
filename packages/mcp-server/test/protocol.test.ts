@@ -97,7 +97,7 @@ function createInProcessServer() {
   // SDK server with two tool handlers (the same subset exposed by the full
   // McpServer — enough to exercise all protocol paths)
   const sdkServer = new Server(
-    { name: 'sre-studio', version: '0.1.0' },
+    { name: 'sre-studio', version: '0.1.0-beta.1' },
     { capabilities: { tools: {} } },
   );
 
