@@ -3,6 +3,8 @@
 <div align="center">
 
 [![GitHub](https://img.shields.io/badge/GitHub-Repository-181717?logo=github)](https://github.com/TheMamunZx/software-reverse-engineering-studio)
+[![Continuous Integration](https://github.com/TheMamunZx/software-reverse-engineering-studio/actions/workflows/ci.yml/badge.svg)](https://github.com/TheMamunZx/software-reverse-engineering-studio/actions/workflows/ci.yml)
+[![Package Validation](https://github.com/TheMamunZx/software-reverse-engineering-studio/actions/workflows/package-validation.yml/badge.svg)](https://github.com/TheMamunZx/software-reverse-engineering-studio/actions/workflows/package-validation.yml)
 [![Release](https://img.shields.io/badge/Release-v0.1.0--beta.1-blue.svg)](https://github.com/TheMamunZx/software-reverse-engineering-studio/releases)
 [![License](https://img.shields.io/badge/License-Apache_2.0-green.svg)](LICENSE)
 [![Claude Code](https://img.shields.io/badge/Claude-Code-5A67D8)](https://claude.ai/code)
@@ -10,7 +12,7 @@
 
 **Analyze authorized software behavior · Document observable patterns · Build independent implementations**
 
-[Overview](#about-software-reverse-engineering-studio) · [Status & Capabilities](#release-status--capability-matrix) · [Quick Start](#quick-start-cli--mcp) · [Workflow](docs/guides/investigation-workflow.md) · [Architecture](docs/architecture/overview.md) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
+[Overview](#about-software-reverse-engineering-studio) · [Status & Capabilities](#release-status--capability-matrix) · [Quick Start](#quick-start) · [Workflow](docs/guides/investigation-workflow.md) · [Architecture](docs/architecture/overview.md) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md) · [বাংলা](README_BN.md)
 
 </div>
 
@@ -20,7 +22,7 @@
 
 > [!NOTE]
 > **Release Classification: Beta (`v0.1.0-beta.1`)**
-> SRE Studio is currently in public Beta. The core orchestration, normalized SQLite persistence, fail-closed authorization, interactive CLI, MCP stdio server, and multi-format reporting are fully implemented and verified with 306+ automated tests. Third-party disassembly/decompilation backends (`rizin`, `jadx`, `apktool`) require external user-installed binaries; `aapt2` is verified live on Windows.
+> SRE Studio is currently in public Beta. The core orchestration, normalized SQLite persistence, fail-closed authorization, interactive CLI, MCP stdio server, and multi-format reporting are fully implemented and verified with 306 automated tests across 29 test files. Third-party disassembly/decompilation backends (`rizin`, `jadx`, `apktool`) require external user-installed binaries; `aapt2` is verified live on Windows.
 
 | Capability Area | Status | Description |
 |-----------------|--------|-------------|
@@ -54,23 +56,39 @@ SRE Studio is structured as a clean-room monorepo managed with pnpm workspaces:
 ```
 software-reverse-engineering-studio/
 ├── packages/
-│   ├── shared/             # Domain types, errors, logger, and JSON schemas (Draft 2020-12)
-│   ├── core/               # Investigation engine, sessions, evidence, SQLite, and fail-closed auth
-│   ├── mcp-server/         # MCP stdio server with 8 versioned tools
-│   ├── cli/                # Interactive command line interface (sre-studio)
+│   ├── shared/                 # Domain types, errors, logger, and JSON schemas (Draft 2020-12)
+│   ├── core/                   # Investigation engine, sessions, evidence, SQLite, and fail-closed auth
+│   ├── mcp-server/             # MCP stdio server with 8 versioned tools
+│   ├── cli/                    # Interactive command line interface (sre-studio)
+│   ├── tsconfig/               # Shared TypeScript base configuration
 │   └── providers/
-│       ├── binary/         # Static binary provider (Rizin, rabin2)
-│       └── android/        # Static Android provider (aapt2, apksigner, JADX, apktool)
-├── docs/                   # Complete architectural, setup, security, and reference guides
-│   ├── architecture/       # System architecture and data flow diagrams
-│   └── guides/             # Quick start, MCP configuration, CLI reference, and security
-├── tests/fixtures/         # Authorized, benign test fixtures (sample.exe, sample.elf, sample.apk)
-└── scripts/                # Setup, fixture generation, benchmarking, and provider diagnostics
+│       ├── binary/             # Static binary provider (Rizin, rabin2)
+│       └── android/            # Static Android provider (aapt2, apksigner, JADX, apktool)
+├── .claude/skills/software-reverse-engineering-studio/
+│   ├── SKILL.md                # Single discoverable master skill entry point
+│   ├── references/             # 8 internal specialist playbooks + INDEX.md
+│   ├── scripts/                # Skill helper directory
+│   ├── templates/              # Output templates (project brief, decision log, delivery report)
+│   └── assets/                 # Skill assets
+├── agent-configs/              # Ready-to-use MCP templates (Claude Code, Codex CLI, Cursor)
+├── docs/
+│   ├── architecture/           # overview.md, ARCHITECTURE_PROPOSAL.md, CONSOLIDATION_MAP.md
+│   ├── guides/                 # Setup, quick start, workflow, MCP, CLI, security, troubleshooting
+│   └── reports/                # Milestone implementation and release reports (M4, M6, M7)
+├── tests/fixtures/             # Authorized benign fixtures (sample.exe, sample.elf, sample.apk)
+├── scripts/                    # Setup, fixture generation, benchmarking, pack-audit.mjs, validate_pack.py
+├── AGENTS.md                   # Agent operating guide
+├── CHANGELOG.md                # Release history
+├── CONTRIBUTING.md             # Contribution guidelines
+├── README_BN.md                # Bengali guide
+└── skill-manifest.json         # Master skill & module inventory
 ```
 
 ### Complete Documentation
 
 - [Architecture Overview](docs/architecture/overview.md)
+- [Architecture Proposal](docs/architecture/ARCHITECTURE_PROPOSAL.md)
+- [Consolidation Map](docs/architecture/CONSOLIDATION_MAP.md)
 - [Installation & Windows Setup Guide](docs/guides/installation.md)
 - [Quick Start Guide](docs/guides/quick-start.md)
 - [Investigation & Evidence Workflow Guide](docs/guides/investigation-workflow.md)
@@ -79,23 +97,30 @@ software-reverse-engineering-studio/
 - [Provider Setup & Tool Verification](docs/guides/provider-setup.md)
 - [Security Model & Resource Limits](docs/guides/security.md)
 - [Troubleshooting & FAQ](docs/guides/troubleshooting.md)
+- [Milestone Reports](docs/reports/MILESTONE_7_RELEASE_REPORT.md) ([M4](docs/reports/MILESTONE_4_IMPLEMENTATION_REPORT.md) · [M6](docs/reports/MILESTONE_6_IMPLEMENTATION_REPORT.md) · [M7](docs/reports/MILESTONE_7_RELEASE_REPORT.md))
 - [Contributing Guide](CONTRIBUTING.md)
 - [Changelog & Release Notes](CHANGELOG.md)
 
-## Quick Start (CLI & MCP)
+## Quick Start
 
-### 1. Build and Test Monorepo
+### 1. CLI & MCP Setup
+
+#### Build and Test the Monorepo
 ```bash
 # Windows automated setup
 .\scripts\dev-setup.ps1
 
-# Or manual build & test
+# Or manual setup & verification
+git clone https://github.com/TheMamunZx/software-reverse-engineering-studio.git
+cd software-reverse-engineering-studio
 pnpm install
 pnpm run build
+pnpm run typecheck
+pnpm run lint
 pnpm run test
 ```
 
-### 2. Run Interactive CLI
+#### Run the Interactive CLI (`sre-studio`)
 ```bash
 # Initialize investigation project
 sre-studio init my-investigation --name "PE Sample Analysis" --scope "Authorized testing" --auth-type owner
@@ -113,17 +138,29 @@ sre-studio evidence summary
 sre-studio report --format markdown --output report.md
 ```
 
-### 3. Connect MCP to AI Assistants
-
-Start the MCP server over standard I/O:
+#### Connect the MCP Server (`sre-studio-mcp`)
+Start the server over standard I/O:
 ```bash
 node packages/mcp-server/dist/server.js
 ```
 
-Configure your assistant:
-- **Claude Code**: Add `sre-studio` via `claude mcp add sre-studio -- node path/to/server.js` (or `.claude/mcp.json`).
-- **Cursor**: Configure `mcpServers.sre-studio` in `.cursor/mcp.json`.
-- **Codex CLI**: Append `[mcp_servers.sre-studio]` to `~/.codex/config.toml` (see [Codex TOML Guide](docs/guides/mcp-configuration.md#3-codex-cli-native-configuration)).
+Configure **Claude Code**, **Cursor**, or **Codex CLI** using the templates in [`agent-configs/`](./agent-configs) — see [Agent Integration (MCP Server)](#agent-integration-mcp-server) below or the [MCP Client Integration Guide](docs/guides/mcp-configuration.md).
+
+### 2. Agent Skill Installation
+
+Copy the single discoverable master skill into your target project (global skill directories are also supported by some agents; check your agent's documentation):
+
+```bash
+cp -r .claude/skills/software-reverse-engineering-studio /path/to/target/project/.claude/skills/
+```
+
+Invoke the master skill in your agent:
+
+- **Claude Code**: `/software-reverse-engineering-studio`
+- **OpenCode**: `@software-reverse-engineering-studio`
+- **Codex CLI / Cursor**: Connect the MCP server via [Agent Integration (MCP Server)](#agent-integration-mcp-server) (see [Codex TOML Guide](docs/guides/mcp-configuration.md#3-codex-cli-native-configuration)).
+
+Agent discovery behavior varies by version and configuration. Verify the skill appears in your agent's available skills list before use.
 
 ---
 
@@ -131,10 +168,13 @@ Configure your assistant:
 
 | Metric | Value |
 |--------|-------|
+| **Current Version** | `0.1.0-beta.1` |
+| **Workspace Packages** | 7 (6 code packages + `tsconfig`) |
+| **Automated Tests** | 306 passing across 29 test files |
+| **MCP Tools** | 8 versioned JSON-RPC tools |
 | **Master Skills** | 1 |
-| **Internal Modules** | 8 |
-| **Human-Centered Design Modules** | 3 |
-| **Supported Platforms** | Claude Code, OpenCode |
+| **Internal Modules** | 8 (including 3 human-centered design modules) |
+| **Supported Agents** | Claude Code, OpenCode, Cursor, Codex CLI |
 | **Analysis Types** | Web, APK, Binary, API, Software |
 
 ## What Can You Analyze?
@@ -380,100 +420,6 @@ The `product-experience-engineer` module refines:
 - Empty states and onboarding flows
 - Error recovery and help systems
 
-## Quick Start
-
-### Project-Local Installation
-
-Copy the master skill into your target project:
-
-```bash
-cp -r .claude/skills/software-reverse-engineering-studio /path/to/target/project/.claude/skills/
-```
-
-### Invoke Master Skill
-
-#### Claude Code
-
-```bash
-/software-reverse-engineering-studio
-```
-
-#### OpenCode
-
-```bash
-@software-reverse-engineering-studio
-```
-
-Agent discovery behavior varies by version and configuration. Verify the skill appears in available skills before use.
-
-## Claude Code Installation
-
-### Prerequisites
-
-- Claude Code CLI or Desktop App
-- Git (for cloning repository)
-- Target project with `.claude/skills/` directory
-
-### Installation Steps
-
-1. Clone this repository:
-
-```bash
-git clone https://github.com/TheMamunZx/software-reverse-engineering-studio.git
-```
-
-2. Copy skill to target project:
-
-```bash
-cp -r software-reverse-engineering-studio/.claude/skills/software-reverse-engineering-studio \
-  /path/to/your/project/.claude/skills/
-```
-
-3. Verify installation:
-
-```bash
-cd /path/to/your/project
-# Skill should appear in available skills list
-```
-
-4. Invoke the skill:
-
-```bash
-/software-reverse-engineering-studio
-```
-
-## OpenCode Installation
-
-### Prerequisites
-
-- OpenCode CLI or compatible agent
-- Git (for cloning repository)
-
-### Installation Steps
-
-1. Clone this repository:
-
-```bash
-git clone https://github.com/TheMamunZx/software-reverse-engineering-studio.git
-```
-
-2. Copy skill to target project:
-
-```bash
-cp -r software-reverse-engineering-studio/.claude/skills/software-reverse-engineering-studio \
-  /path/to/your/project/.claude/skills/
-```
-
-3. Invoke the skill:
-
-```bash
-@software-reverse-engineering-studio
-```
-
-### Global Installation (Optional)
-
-Some agent configurations support global skill directories. Consult your agent's documentation for global skill installation procedures.
-
 ## Agent Integration (MCP Server)
 
 SRE Studio provides a Model Context Protocol (MCP) server (`sre-studio-mcp`) that exposes reverse engineering tools directly to AI coding agents over stdio.
@@ -705,38 +651,7 @@ Fix reported issues:
 - Verify tool and dependency availability
 - Consult agent documentation for platform-specific issues
 
-## Documentation and Resources
-
-### Repository Structure
-
-```
-software-reverse-engineering-studio/
-├── .claude/skills/software-reverse-engineering-studio/
-│   ├── SKILL.md                              # Master skill entry point
-│   ├── references/
-│   │   ├── INDEX.md                          # Reference inventory
-│   │   ├── software-reverse-engineer.md      # General RE specialist
-│   │   ├── web-app-analyzer.md              # Web analysis specialist
-│   │   ├── apk-analysis-engineer.md         # APK specialist
-│   │   ├── binary-analysis-engineer.md      # Binary specialist
-│   │   ├── api-traffic-analyzer.md          # API specialist
-│   │   ├── human-centered-product-design.md # Design principles
-│   │   ├── design-quality-critic.md         # Design review
-│   │   └── product-experience-engineer.md   # UX refinement
-│   ├── scripts/                              # Helper scripts
-│   ├── templates/                            # Output templates
-│   └── assets/                               # Skill assets
-├── assets/
-│   └── software-reverse-engineering-studio-banner.png
-├── scripts/
-│   └── validate_pack.py                      # Skill validation
-├── README.md                                 # This file
-├── README_BN.md                              # Bengali documentation
-├── AGENTS.md                                 # Agent operating guide
-├── CHANGELOG.md                              # Version history
-├── CONSOLIDATION_MAP.md                      # Module organization
-└── skill-manifest.json                       # Module inventory
-```
+## Key Files and Compliance
 
 ### Key Files
 
@@ -744,10 +659,14 @@ software-reverse-engineering-studio/
 - **[AGENTS.md](./AGENTS.md)** — Operating guidelines for agent execution
 - **[skill-manifest.json](./skill-manifest.json)** — Module inventory and metadata
 - **[validate_pack.py](./scripts/validate_pack.py)** — Skill structure validation
+- **[pack-audit.mjs](./scripts/pack-audit.mjs)** — Package tarball hygiene and clean-install audit
+- **[eslint.config.mjs](./eslint.config.mjs)** — Root ESLint 9 flat configuration
+
+See [Architecture & Monorepo Packages](#architecture--monorepo-packages) for the complete repository layout and documentation index.
 
 ### Legal and Compliance
 
-This repository contains agent instructions and reference playbooks only. It is not legal advice, security certification, or authorization to access systems. Users are responsible for:
+This repository provides a reverse engineering platform (TypeScript monorepo with CLI, MCP server, and static analysis providers) alongside an agent skill pack. It is not legal advice, security certification, or authorization to access systems. Users are responsible for:
 
 - Obtaining proper authorization before analysis
 - Complying with applicable laws and regulations
