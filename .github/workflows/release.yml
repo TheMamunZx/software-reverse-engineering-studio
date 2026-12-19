@@ -6,6 +6,9 @@ on:
       - 'v*'
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build-release-artifacts:
     name: Build & Package Release Artifacts
@@ -38,9 +41,10 @@ jobs:
       - name: Package publishable tarballs (4 public packages)
         run: |
           mkdir -p release-artifacts
-          for pkg in packages/shared packages/core packages/mcp-server packages/cli; do
-            pnpm --filter "$(node -p "require('./$pkg/package.json').name")" pack --pack-destination release-artifacts
-          done
+          pnpm --dir packages/shared pack --pack-destination "$PWD/release-artifacts"
+          pnpm --dir packages/core pack --pack-destination "$PWD/release-artifacts"
+          pnpm --dir packages/mcp-server pack --pack-destination "$PWD/release-artifacts"
+          pnpm --dir packages/cli pack --pack-destination "$PWD/release-artifacts"
 
       - name: Compute SHA-256 Checksums
         working-directory: release-artifacts
